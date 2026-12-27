@@ -41,7 +41,28 @@ pub fn key_binds(mode: &tab::Mode) -> HashMap<KeyBind, Action> {
     bind!([Shift], Key::Named(Named::PageDown), ItemPageDown);
     bind!([Shift], Key::Named(Named::PageUp), ItemPageUp);
     bind!([Ctrl, Shift], Key::Character("n".into()), NewFolder);
-    bind!([], Key::Named(Named::Enter), Open);
+    // MACOS_FINDER_PARITY: Enter renames in Finder views and confirms in file dialogs.
+    if matches!(mode, tab::Mode::Dialog(_)) {
+        bind!([], Key::Named(Named::Enter), Open);
+    } else {
+        bind!([], Key::Named(Named::Enter), Rename);
+    }
+    bind!([Ctrl], Key::Character("o".into()), Open);
+    bind!([Super], Key::Character("o".into()), Open);
+    bind!([Ctrl], Key::Named(Named::ArrowDown), Open);
+    bind!([Super], Key::Named(Named::ArrowDown), Open);
+    bind!([Ctrl], Key::Named(Named::ArrowUp), LocationUp);
+    bind!([Super], Key::Named(Named::ArrowUp), LocationUp);
+    bind!([Ctrl], Key::Character("[".into()), HistoryPrevious);
+    bind!([Ctrl], Key::Character("]".into()), HistoryNext);
+    bind!([Super], Key::Character("[".into()), HistoryPrevious);
+    bind!([Super], Key::Character("]".into()), HistoryNext);
+    bind!([Ctrl], Key::Named(Named::Backspace), Delete);
+    bind!([Super], Key::Named(Named::Backspace), Delete);
+    bind!([Ctrl, Shift], Key::Character(".".into()), ToggleShowHidden);
+    bind!([Super, Shift], Key::Character(".".into()), ToggleShowHidden);
+    bind!([Ctrl, Shift], Key::Character("g".into()), EditLocation);
+    bind!([Super, Shift], Key::Character("g".into()), EditLocation);
     bind!([Ctrl], Key::Character(" ".into()), Preview);
     bind!([], Key::Character(" ".into()), Gallery);
 
@@ -52,8 +73,10 @@ pub fn key_binds(mode: &tab::Mode) -> HashMap<KeyBind, Action> {
     bind!([Ctrl], Key::Character("0".into()), ZoomDefault);
     bind!([Ctrl], Key::Character("-".into()), ZoomOut);
     // Switch view
-    bind!([Ctrl], Key::Character("1".into()), TabViewList);
-    bind!([Ctrl], Key::Character("2".into()), TabViewGrid);
+    bind!([Ctrl], Key::Character("1".into()), TabViewGrid);
+    bind!([Ctrl], Key::Character("2".into()), TabViewList);
+    bind!([Super], Key::Character("1".into()), TabViewGrid);
+    bind!([Super], Key::Character("2".into()), TabViewList);
 
     // App-only keys
     if matches!(mode, tab::Mode::App) {
