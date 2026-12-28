@@ -64,7 +64,10 @@ pub fn key_binds(mode: &tab::Mode) -> HashMap<KeyBind, Action> {
     bind!([Ctrl, Shift], Key::Character("g".into()), EditLocation);
     bind!([Super, Shift], Key::Character("g".into()), EditLocation);
     bind!([Ctrl], Key::Character(" ".into()), Preview);
-    bind!([], Key::Character(" ".into()), Gallery);
+    // QUICK_LOOK_SPACEBAR_BIND
+    if !matches!(mode, tab::Mode::Dialog(_)) {
+        bind!([], Key::Character(" ".into()), Gallery);
+    }
 
     bind!([Ctrl], Key::Character("h".into()), ToggleShowHidden);
     bind!([Ctrl], Key::Character("a".into()), SelectAll);

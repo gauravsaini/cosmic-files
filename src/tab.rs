@@ -2833,7 +2833,9 @@ impl Tab {
                 .as_ref()
                 .unwrap_or(&ItemThumbnail::NotImage)
             {
-                ItemThumbnail::NotImage => {}
+                ItemThumbnail::NotImage => {
+                    element_opt = Some(crate::quick_look::view_item(item));
+                }
                 ItemThumbnail::Image(handle, original_dims) => {
                     // Determine which image to show based on async decode state
                     let mut is_loading = false;
@@ -2902,16 +2904,8 @@ impl Tab {
                             .into(),
                     );
                 }
-                ItemThumbnail::Text(text) => {
-                    element_opt = Some(
-                        widget::container(
-                            widget::text_editor::text_editor(text)
-                                .padding(space_xxs)
-                                .style(text_editor_class),
-                        )
-                        .center(Length::Fill)
-                        .into(),
-                    );
+                ItemThumbnail::Text(_text) => {
+                    element_opt = Some(crate::quick_look::view_item(item));
                 }
             }
         }

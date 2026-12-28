@@ -33,6 +33,7 @@ pub mod mime_icon;
 mod mounter;
 mod mouse_area;
 pub mod operation;
+pub mod quick_look;
 pub mod scan;
 mod spawn_detached;
 pub mod tab;
@@ -102,23 +103,32 @@ pub fn is_wayland() -> bool {
 
 /// Runs application in desktop mode
 #[rustfmt::skip]
-pub fn desktop() -> Result<(), Box<dyn std::error::Error>> {
+static ICU_GUARD: std::sync::OnceLock<alphonso_icu::Icu> = std::sync::OnceLock::new();
+
+fn init_files_icu_or_stderr(proc_name: &'static str) {
+    let mut spec = alphonso_icu::ProcessSpec::new(proc_name, env!("CARGO_PKG_VERSION"));
+    spec.default_filter = String::from("warn");
+    if let Ok(icu) = alphonso_icu::init(spec) {
+        let _ = ICU_GUARD.set(icu);
+        return;
+    }
     let log_format = tracing_subscriber::fmt::format()
         .pretty()
-        .without_time()
         .with_line_number(true)
         .with_file(true)
         .with_target(false)
         .with_thread_names(true);
-
     let log_layer = tracing_subscriber::fmt::Layer::default()
         .with_writer(std::io::stderr)
         .event_format(log_format);
-
-    tracing_subscriber::registry()
-        .with(tracing_subscriber::EnvFilter::from_env("RUST_LOG"))
+    let _ = tracing_subscriber::registry()
+        .with(tracing_subscriber::EnvFilter::from_default_env())
         .with(log_layer)
-        .init();
+        .try_init();
+}
+
+pub fn desktop() -> Result<(), Box<dyn std::error::Error>> {
+    init_files_icu_or_stderr("cosmic-files-applet");
 
     localize::localize();
 
@@ -153,21 +163,7 @@ pub fn desktop() -> Result<(), Box<dyn std::error::Error>> {
 /// Runs application with these settings
 #[rustfmt::skip]
 pub fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let log_format = tracing_subscriber::fmt::format()
-        .pretty()
-        .with_line_number(true)
-        .with_file(true)
-        .with_target(false)
-        .with_thread_names(true);
-
-    let log_layer = tracing_subscriber::fmt::Layer::default()
-        .with_writer(std::io::stderr)
-        .event_format(log_format);
-
-    tracing_subscriber::registry()
-        .with(tracing_subscriber::EnvFilter::from_default_env())
-        .with(log_layer)
-        .init();
+    // Initialize ICU after optional fork::daemon so sampler threads stay alive in child
 
     localize::localize();
 
@@ -227,6 +223,8 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
+
+    init_files_icu_or_stderr("cosmic-files");
 
     let mut settings = Settings::default();
     settings = settings.theme(config.app_theme.theme());

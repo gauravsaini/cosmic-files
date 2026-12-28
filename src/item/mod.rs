@@ -537,7 +537,7 @@ impl Item {
     }
 
     pub fn can_gallery(&self) -> bool {
-        self.mime.type_() == mime::IMAGE || self.mime.type_() == mime::TEXT
+        self.location_opt.is_some()
     }
 
     pub fn file_metadata(&self) -> Option<Metadata> {
